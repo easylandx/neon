@@ -8,10 +8,12 @@ const $ = id => document.getElementById(id), BG = 0x050410;
 const T = {
   en:{camera:'📷 Camera', gallery:'🖼️ Photo', save:'⤓ Save', share:'Share', back:'Background', pet:'🐾 Pet in photo', detail:'Detail', start:'Take a photo or choose one.\nIt stays on your phone.',
       message:'Turn your photos into neon lines with Neon:', wa:'Share Neon on WhatsApp',
+      info:'Help', help:'Turn a photo into neon lines.\n\n• 📷 Camera or 🖼️ Photo: pick your picture.\n• Drag to turn it, pinch to zoom, double tap to reset.\n• Detail: fewer or more polygons.\n• 🐾 Pet in photo: draws your pet’s face. Turn it on only if there is a pet.\n• Background: draws the whole picture.\n• ⤓ Save or Share the image.\n\nYour photos never leave your phone.',
       cut:'Cutting out the subject…', face:'Looking for faces…', lines:'Drawing the lines…', fail:'That photo could not be opened. Try another one.',
       noface:'Face finder unavailable: drawn by shapes only.', nocut:'Cut-out unavailable: the whole photo is drawn.', drag:'Drag to turn · pinch to zoom'},
   es:{camera:'📷 Cámara', gallery:'🖼️ Foto', save:'⤓ Guardar', share:'Compartir', back:'Fondo', pet:'🐾 Hay mascota', detail:'Detalle', start:'Haz una foto o elige una.\nNo sale de tu móvil.',
       message:'Convierte tus fotos en líneas de neón con Neon:', wa:'Compartir Neon por WhatsApp',
+      info:'Ayuda', help:'Convierte una foto en líneas de neón.\n\n• 📷 Cámara o 🖼️ Foto: elige tu imagen.\n• Arrastra para girar, pellizca para acercar, doble toque para volver.\n• Detalle: menos o más polígonos.\n• 🐾 Hay mascota: dibuja la cara de tu mascota. Actívalo solo si hay una.\n• Fondo: dibuja la foto entera.\n• ⤓ Guarda o comparte la imagen.\n\nTus fotos no salen de tu móvil.',
       cut:'Recortando…', face:'Buscando caras…', lines:'Dibujando las líneas…', fail:'No se pudo abrir esa foto. Prueba con otra.',
       noface:'Sin detector de caras: solo formas.', nocut:'Sin recorte: se dibuja la foto entera.', drag:'Arrastra para girar · pellizca para acercar'}
 };
@@ -141,12 +143,16 @@ el.onpointermove = e => {
 el.onwheel = e => zoom = Math.min(5, Math.max(.5, zoom*(e.deltaY<0?1.1:.9)));
 el.ondblclick = () => { touched = false; zoom = 1; };
 
+const ES_FLAG = '<svg viewBox="0 0 40 40"><path fill="#c60b1e" d="M0 0h40v40H0z"/><path fill="#ffc400" d="M0 10h40v20H0z"/></svg>';
+const GB_FLAG = '<svg viewBox="0 0 40 40"><path fill="#012169" d="M0 0h40v40H0z"/><path stroke="#fff" stroke-width="8" d="M0 0l40 40M40 0L0 40"/><path stroke="#c8102e" stroke-width="3" d="M0 0l40 40M40 0L0 40"/><path stroke="#fff" stroke-width="12" d="M20 0v40M0 20h40"/><path stroke="#c8102e" stroke-width="7" d="M20 0v40M0 20h40"/></svg>';
+$('info').onclick = () => $('help').showModal();
 function words(){
   document.documentElement.lang = lang;
   for (const k of ['camera','gallery','save','share','back','pet']) $(k).textContent = tr(k);
   $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(tr('message') + ' ' + location.origin + location.pathname.replace(/index\.html$/, ''));
   $('wa').target = '_blank'; $('wa').rel = 'noopener'; $('wa').setAttribute('aria-label', tr('wa'));
-  $('dlabel').textContent = tr('detail'); $('empty').textContent = tr('start'); $('lang').textContent = lang === 'es' ? 'EN' : 'ES';
+  $('dlabel').textContent = tr('detail'); $('empty').textContent = tr('start'); $('lang').innerHTML = lang === 'es' ? GB_FLAG : ES_FLAG; $('lang').setAttribute('aria-label', lang === 'es' ? 'English' : 'Español');
+  $('info').setAttribute('aria-label', tr('info')); $('helptext').textContent = tr('help');
 }
 $('lang').onclick = () => { lang = lang === 'es' ? 'en' : 'es'; try { localStorage.setItem('neon-lang', lang); } catch {} words(); say(''); };
 words(); size();
