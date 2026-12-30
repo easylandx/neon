@@ -7,9 +7,11 @@ import {cutout, faces, draw} from './neon.js';
 const $ = id => document.getElementById(id), BG = 0x050410;
 const T = {
   en:{camera:'📷 Camera', gallery:'🖼️ Photo', save:'⤓ Save', share:'Share', back:'Background', pet:'🐾 Pet in photo', detail:'Detail', start:'Take a photo or choose one.\nIt stays on your phone.',
+      message:'Turn your photos into neon lines with Neon:', wa:'Share Neon on WhatsApp',
       cut:'Cutting out the subject…', face:'Looking for faces…', lines:'Drawing the lines…', fail:'That photo could not be opened. Try another one.',
       noface:'Face finder unavailable: drawn by shapes only.', nocut:'Cut-out unavailable: the whole photo is drawn.', drag:'Drag to turn · pinch to zoom'},
   es:{camera:'📷 Cámara', gallery:'🖼️ Foto', save:'⤓ Guardar', share:'Compartir', back:'Fondo', pet:'🐾 Hay mascota', detail:'Detalle', start:'Haz una foto o elige una.\nNo sale de tu móvil.',
+      message:'Convierte tus fotos en líneas de neón con Neon:', wa:'Compartir Neon por WhatsApp',
       cut:'Recortando…', face:'Buscando caras…', lines:'Dibujando las líneas…', fail:'No se pudo abrir esa foto. Prueba con otra.',
       noface:'Sin detector de caras: solo formas.', nocut:'Sin recorte: se dibuja la foto entera.', drag:'Arrastra para girar · pellizca para acercar'}
 };
@@ -142,6 +144,8 @@ el.ondblclick = () => { touched = false; zoom = 1; };
 function words(){
   document.documentElement.lang = lang;
   for (const k of ['camera','gallery','save','share','back','pet']) $(k).textContent = tr(k);
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(tr('message') + ' ' + location.origin + location.pathname.replace(/index\.html$/, ''));
+  $('wa').target = '_blank'; $('wa').rel = 'noopener'; $('wa').setAttribute('aria-label', tr('wa'));
   $('dlabel').textContent = tr('detail'); $('empty').textContent = tr('start'); $('lang').textContent = lang === 'es' ? 'EN' : 'ES';
 }
 $('lang').onclick = () => { lang = lang === 'es' ? 'en' : 'es'; try { localStorage.setItem('neon-lang', lang); } catch {} words(); say(''); };
