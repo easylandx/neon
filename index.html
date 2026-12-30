@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Neon</title>
+<meta name="description" content="Turn a photo into neon polygon lines.">
+<meta name="theme-color" content="#050410">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#050410;color:#fff;font:14px system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;user-select:none;-webkit-user-select:none}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden}
+canvas{display:block;position:absolute;inset:0;touch-action:none}
+#empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;white-space:pre-line;font-size:18px;line-height:1.6;padding:24px;pointer-events:none}
+#empty[hidden]{display:none}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 14px 4px}
+h1{font-size:17px;color:#ffe138}
+#msg{font-size:12px;opacity:.75;text-align:center;min-height:18px;padding:0 14px}
+footer{display:flex;flex-direction:column;gap:8px;padding:6px 14px calc(12px + env(safe-area-inset-bottom));width:100%;max-width:520px;margin:0 auto}
+.row{display:flex;gap:8px;align-items:center}
+.row>button{flex:1}
+button{font:inherit;color:#fff;background:#0009;border:1px solid #fff3;border-radius:99px;padding:10px 12px;white-space:nowrap;cursor:pointer}
+button.on,.row>button.on,#camera,#gallery{background:#ffe138;border-color:#ffe138;color:#1a1400;font-weight:600}
+button:disabled{opacity:.4}
+header button{padding:5px 11px}
+input[type=range]{flex:1;accent-color:#ffe138;min-width:0}
+</style>
+</head>
+<body>
+<header><h1>Neon</h1><button id="lang">ES</button></header>
+<main id="stage"><div id="empty"></div></main>
+<p id="msg" role="status"></p>
+<footer>
+  <div class="row"><label id="dlabel" for="detail">Detail</label><input id="detail" type="range" min="0" max="100" value="45"></div>
+  <div class="row"><button id="pet"></button><button id="back"></button></div>
+  <div class="row"><button id="camera"></button><button id="gallery"></button></div>
+  <div class="row"><button id="save" disabled></button><button id="share" disabled></button></div>
+</footer>
+<input id="cam" type="file" accept="image/*" capture="user" hidden>
+<input id="pick" type="file" accept="image/*" hidden>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","robust-predicates":"./vendor/delaunator/orient2d.js"}}</script>
+<script src="vendor/face/face_mesh.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
