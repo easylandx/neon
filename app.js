@@ -6,14 +6,14 @@ import {cutout, faces, draw} from './neon.js';
 
 const $ = id => document.getElementById(id), BG = 0x050410;
 const T = {
-  en:{camera:'📷 Camera', gallery:'🖼️ Photo', save:'⤓ Save', share:'Share', back:'Background', pet:'🐾 Pet in photo', detail:'Detail', start:'Take a photo or choose one.\nIt stays on your phone.',
+  en:{camera:'🤳 Selfie', rear:'📷 Scene', gallery:'🖼️ Photo', save:'⤓ Save', share:'Share', back:'Whole scene', pet:'🐾 Pet in photo', detail:'Detail', start:'Take a photo or choose one.\nIt stays on your phone.',
       message:'Turn your photos into neon lines with Neon:', wa:'Share Neon on WhatsApp',
-      info:'Help', help:'Turn a photo into neon lines.\n\n• 📷 Camera or 🖼️ Photo: pick your picture.\n• Drag to turn it, pinch to zoom, double tap to reset.\n• Detail: fewer or more polygons.\n• 🐾 Pet in photo: draws your pet’s face. Turn it on only if there is a pet.\n• Background: draws the whole picture.\n• ⤓ Save or Share the image.\n\nYour photos never leave your phone.',
+      info:'Help', help:'Turn a photo into neon lines.\n\n• 🤳 Selfie: front camera.\n• 📷 Scene: back camera, draws everything you see.\n• 🖼️ Photo: pick one from your gallery.\n• Drag to turn it, pinch to zoom, double tap to reset.\n• Detail: fewer or more polygons.\n• 🐾 Pet in photo: draws your pet’s face. Turn it on only if there is a pet.\n• Whole scene: keeps the background too.\n• ⤓ Save or Share the image.\n\nYour photos never leave your phone.',
       cut:'Cutting out the subject…', face:'Looking for faces…', lines:'Drawing the lines…', fail:'That photo could not be opened. Try another one.',
       noface:'Face finder unavailable: drawn by shapes only.', nocut:'Cut-out unavailable: the whole photo is drawn.', drag:'Drag to turn · pinch to zoom'},
-  es:{camera:'📷 Cámara', gallery:'🖼️ Foto', save:'⤓ Guardar', share:'Compartir', back:'Fondo', pet:'🐾 Hay mascota', detail:'Detalle', start:'Haz una foto o elige una.\nNo sale de tu móvil.',
+  es:{camera:'🤳 Selfie', rear:'📷 Escena', gallery:'🖼️ Foto', save:'⤓ Guardar', share:'Compartir', back:'Escena completa', pet:'🐾 Hay mascota', detail:'Detalle', start:'Haz una foto o elige una.\nNo sale de tu móvil.',
       message:'Convierte tus fotos en líneas de neón con Neon:', wa:'Compartir Neon por WhatsApp',
-      info:'Ayuda', help:'Convierte una foto en líneas de neón.\n\n• 📷 Cámara o 🖼️ Foto: elige tu imagen.\n• Arrastra para girar, pellizca para acercar, doble toque para volver.\n• Detalle: menos o más polígonos.\n• 🐾 Hay mascota: dibuja la cara de tu mascota. Actívalo solo si hay una.\n• Fondo: dibuja la foto entera.\n• ⤓ Guarda o comparte la imagen.\n\nTus fotos no salen de tu móvil.',
+      info:'Ayuda', help:'Convierte una foto en líneas de neón.\n\n• 🤳 Selfie: cámara delantera.\n• 📷 Escena: cámara trasera, dibuja todo lo que ves.\n• 🖼️ Foto: elige una de tu galería.\n• Arrastra para girar, pellizca para acercar, doble toque para volver.\n• Detalle: menos o más polígonos.\n• 🐾 Hay mascota: dibuja la cara de tu mascota. Actívalo solo si hay una.\n• Escena completa: dibuja también el fondo.\n• ⤓ Guarda o comparte la imagen.\n\nTus fotos no salen de tu móvil.',
       cut:'Recortando…', face:'Buscando caras…', lines:'Dibujando las líneas…', fail:'No se pudo abrir esa foto. Prueba con otra.',
       noface:'Sin detector de caras: solo formas.', nocut:'Sin recorte: se dibuja la foto entera.', drag:'Arrastra para girar · pellizca para acercar'}
 };
@@ -112,7 +112,10 @@ async function open(file){
     $('empty').hidden = true; make();
   } catch (e){ console.error(e); say(tr('fail')); }
 }
-for (const id of ['cam','pick']) $(id).onchange = e => { if (e.target.files[0]) open(e.target.files[0]); e.target.value = ''; };
+const whole = on => { useBack = on; $('back').classList.toggle('on', on); };
+// each camera button starts in the mode that suits it
+for (const id of ['cam','camr','pick']) $(id).onchange = e => { if (e.target.files[0]){ if (id !== 'pick') whole(id === 'camr'); open(e.target.files[0]); } e.target.value = ''; };
+$('rear').onclick = () => $('camr').click();
 $('camera').onclick = () => $('cam').click();
 $('gallery').onclick = () => $('pick').click();
 $('detail').onchange = make;
@@ -148,9 +151,12 @@ const GB_FLAG = '<svg viewBox="0 0 40 40"><path fill="#012169" d="M0 0h40v40H0z"
 $('info').onclick = () => $('help').showModal();
 function words(){
   document.documentElement.lang = lang;
-  for (const k of ['camera','gallery','save','share','back','pet']) $(k).textContent = tr(k);
-  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(tr('message') + ' ' + location.origin + location.pathname.replace(/index\.html$/, ''));
-  $('wa').target = '_blank'; $('wa').rel = 'noopener'; $('wa').setAttribute('aria-label', tr('wa'));
+  for (const k of ['camera','rear','gallery','save','share','back','pet']) $(k).textContent = tr(k);
+  // same as Lines: on phones open the WhatsApp app itself, with no web page in between
+  const wa = $('wa'), text = encodeURIComponent(tr('message') + ' ' + location.origin + location.pathname.replace(/index\.html$/, ''));
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) wa.href = 'whatsapp://send?text=' + text;
+  else { wa.href = 'https://web.whatsapp.com/send?text=' + text; wa.target = '_blank'; wa.rel = 'noopener'; }
+  $('wa').setAttribute('aria-label', tr('wa'));
   $('dlabel').textContent = tr('detail'); $('empty').textContent = tr('start'); $('lang').innerHTML = lang === 'es' ? GB_FLAG : ES_FLAG; $('lang').setAttribute('aria-label', lang === 'es' ? 'English' : 'Español');
   $('info').setAttribute('aria-label', tr('info')); $('helptext').textContent = tr('help');
 }
