@@ -20,6 +20,8 @@ const T = {
 let lang = navigator.language.startsWith('es') ? 'es' : 'en';
 try { lang = localStorage.getItem('neon-lang') || lang; } catch {}
 const tr = k => T[lang][k];
+let savedPet = false;
+try { savedPet = localStorage.getItem('neon-pet') === '1'; } catch {}
 
 const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
 renderer.setClearColor(BG); $('stage').append(renderer.domElement);
@@ -28,7 +30,7 @@ const art = new THREE.Group(); scene.add(art);
 const bold = new LineMaterial({linewidth:2, vertexColors:true}), thin = new LineMaterial({linewidth:1, vertexColors:true});
 const fill = new THREE.MeshBasicMaterial({color:BG, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:2, polygonOffsetUnits:4});
 
-let photo = null, W = 1, H = 1, zoom = 1, rx = 0, ry = 0, touched = false, useBack = false, usePet = false, busy = false, queued = false;
+let photo = null, W = 1, H = 1, zoom = 1, rx = 0, ry = 0, touched = false, useBack = false, usePet = savedPet, busy = false, queued = false;
 
 function size(){
   const w = $('stage').clientWidth, h = $('stage').clientHeight, pr = Math.min(devicePixelRatio, 2);
@@ -53,7 +55,7 @@ function build(r){
     for (const [a,b,c] of list){
       const n = Math.max(1, Math.ceil(Math.hypot(b[0]-a[0], b[1]-a[1])/10));       // follow the surface
       for (let i=0;i<n;i++){
-        for (const t of [i/n,(i+1)/n]) pos.push(...P(a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, 2.5));
+        for (const t of [i/n,(i+1)/n]) pos.push(...P(a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, 7));
         const k = new THREE.Color().setRGB(c[0]*dim, c[1]*dim, c[2]*dim, THREE.SRGBColorSpace);
         col.push(k.r,k.g,k.b,k.r,k.g,k.b);
       }
@@ -119,7 +121,7 @@ $('rear').onclick = () => $('camr').click();
 $('camera').onclick = () => $('cam').click();
 $('gallery').onclick = () => $('pick').click();
 $('detail').onchange = make;
-$('pet').onclick = () => { usePet = !usePet; $('pet').classList.toggle('on', usePet); make(); };
+$('pet').onclick = () => { usePet = !usePet; $('pet').classList.toggle('on', usePet); try { localStorage.setItem('neon-pet', usePet ? '1' : '0'); } catch {} make(); };
 $('back').onclick = () => { useBack = !useBack; $('back').classList.toggle('on', useBack); make(); };
 
 const shot = () => new Promise(done => {
@@ -161,5 +163,5 @@ function words(){
   $('info').setAttribute('aria-label', tr('info')); $('helptext').textContent = tr('help');
 }
 $('lang').onclick = () => { lang = lang === 'es' ? 'en' : 'es'; try { localStorage.setItem('neon-lang', lang); } catch {} words(); say(''); };
-words(); size();
+words(); size(); $('pet').classList.toggle('on', usePet);
 navigator.serviceWorker?.register('sw.js').catch(() => {});
