@@ -24,7 +24,7 @@ footer{display:flex;flex-direction:column;gap:8px;padding:6px 14px calc(12px + e
 .row{display:flex;gap:8px;align-items:center}
 .row>button{flex:1}
 button{font:inherit;color:#fff;background:#0009;border:1px solid #fff3;border-radius:99px;padding:10px 12px;white-space:nowrap;cursor:pointer}
-button.on,.row>button.on,#camera,#gallery{background:#ffe138;border-color:#ffe138;color:#1a1400;font-weight:600}
+button.on,.row>button.on,#camera,#rear,#gallery{background:#ffe138;border-color:#ffe138;color:#1a1400;font-weight:600}
 button:disabled{opacity:.4}
 .round{width:40px;height:40px;flex:none;padding:0;border-radius:50%;display:grid;place-items:center;overflow:hidden}
 #info{background:#f6fa12;border:2px solid #222;color:#111;font:italic 800 20px Georgia,serif}
@@ -46,11 +46,12 @@ input[type=range]{flex:1;accent-color:#ffe138;min-width:0}
 <footer>
   <div class="row"><label id="dlabel" for="detail">Detail</label><input id="detail" type="range" min="0" max="100" value="45"></div>
   <div class="row"><button id="pet"></button><button id="back"></button></div>
-  <div class="row"><button id="camera"></button><button id="gallery"></button></div>
+  <div class="row"><button id="camera"></button><button id="rear"></button><button id="gallery"></button></div>
   <div class="row"><button id="save" disabled></button><button id="share" disabled></button></div>
 </footer>
 <dialog id="help"><p id="helptext"></p><form method="dialog"><button>OK</button></form></dialog>
 <input id="cam" type="file" accept="image/*" capture="user" hidden>
+<input id="camr" type="file" accept="image/*" capture="environment" hidden>
 <input id="pick" type="file" accept="image/*" hidden>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","robust-predicates":"./vendor/delaunator/orient2d.js"}}</script>
 <script src="vendor/face/face_mesh.js"></script>
