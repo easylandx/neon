@@ -257,10 +257,11 @@ export function draw({data, W, H, mask, found, detail, pet}){
     const [a,b] = eyes.map(([p]) => [(p[0][0]+p[3][0])/2, p[0][1]]), dx = b[0]-a[0], dy = b[1]-a[1];
     const at = (u,v) => [a[0]+dx*u-dy*v, a[1]+dy*u+dx*v];      // u along the eyes, v downwards
     // give the head its own clean facets instead of the fur patches
-    const mid = at(.5,.3), R = Math.hypot(dx,dy)*.95;
-    const outside = ([p,q]) => Math.hypot((p[0]+q[0])/2-mid[0], (p[1]+q[1])/2-mid[1]) > R;
-    for (const list of [lines, facets]){ const kept = list.filter(l => list===lines && (l[2]===C.eye || l[2]===C.white) || outside(l)); list.length = 0; list.push(...kept); }
     const head = [[-.42,-.2],[0,-.55],[.5,-.45],[1,-.55],[1.42,-.2],[1.34,.62],[.88,1.3],[.12,1.3],[-.34,.62]].map(([u,v]) => at(u,v));
+    for (const list of [lines, facets]){
+      const kept = list.flatMap(l => list===lines && (l[2]===C.eye || l[2]===C.white) ? [l] : clipOut(l, head));
+      list.length = 0; for (const l of kept) list.push(l);
+    }
     add(head, rgb(46,1,.6), true);
     for (const [i,u,v] of [[1,0,0],[2,0,0],[2,1,0],[3,1,0],[0,0,0],[4,1,0],[8,0,0],[5,1,0],[2,.5,.62],[8,.34,.62],[5,.66,.62],[7,.5,.95],[6,.5,.95]]) facets.push([head[i], at(u,v), rgb(46,1,.6)]);
     eyes.forEach(([p]) => add([[(p[0][0]+p[3][0])/2, p[1][1]], [(p[0][0]+p[3][0])/2, p[4][1]]], C.eye));
@@ -269,6 +270,20 @@ export function draw({data, W, H, mask, found, detail, pet}){
     for (const [u,s] of [[.28,-1],[.72,1]]) for (const v of [-.1,.08,.26]) add([at(u,.82+v*.3), at(u+s*.75,.8+v)], C.white);
   }
   return {lines, facets, mask, height: heights(mask, W, H, found, cut, L)};
+}
+
+// the parts of a segment that lie outside a shape
+function clipOut([p,q,col], poly){
+  const n = Math.max(1, Math.ceil(Math.hypot(q[0]-p[0], q[1]-p[1])/3)), out = [];
+  const at = t => [p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t];
+  let from = null;
+  for (let i=0;i<n;i++){
+    const inside = inPoly(...at((i+.5)/n), poly);
+    if (!inside && from===null) from = i/n;
+    if (inside && from!==null){ out.push([at(from), at(i/n), col]); from = null; }
+  }
+  if (from!==null) out.push([at(from), q, col]);
+  return out;
 }
 
 function petEyes(L, W, H, mask, label, FACE){
